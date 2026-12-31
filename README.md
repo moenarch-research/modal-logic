@@ -4,6 +4,8 @@
 
 Kripke semantics for propositional modal logic, in Lean 4 on top of Mathlib.
 
+**[Tour with examples](https://moenarch-research.github.io/modal-logic/)** · [all definitions and theorems](https://moenarch-research.github.io/modal-logic/reference/)
+
 ## Contents
 
 | Module | What it covers |
@@ -41,6 +43,15 @@ Then `import ModalLogic`, or a single module. Version 0.1.0 is built with Lean 4
 ## Scope
 
 The library is semantic. It has no proof calculus, and so no completeness theorem.
+
+## Related work
+
+These Lean 4 projects contain what is missing here, calculi and completeness:
+
+* [hjvromen/modal-logic](https://github.com/hjvromen/modal-logic): soundness, completeness, decidability and interpolation for the fifteen logics of the cube.
+* [FormalizedFormalLogic/Foundation](https://github.com/FormalizedFormalLogic/Foundation): provability logic up to arithmetical completeness, besides first-order logic and arithmetic. [FormalizedFormalLogic/ModalLogic](https://github.com/FormalizedFormalLogic/ModalLogic) maps the logics of neighbourhood semantics.
+
+This library is about frames alone. It adds the general Lemmon–Scott correspondence, two-dimensional validity and counterfactuals.
 
 ## Checks
 
