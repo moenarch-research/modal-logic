@@ -63,6 +63,7 @@ section Laws
 
 variable {s : Selector World} {w : World} {A Q R : Set World}
 
+/-- If selected worlds satisfy the antecedent, every antecedent implies itself. -/
 theorem would_self (h : Success s) (w : World) (A : Set World) : Would s w A A :=
   h w A
 
@@ -70,9 +71,11 @@ theorem would_self (h : Success s) (w : World) (A : Set World) : Would s w A A :
 theorem Would.mp (h : Would s w A Q) (hs : Centered s) (hA : w ∈ A) : w ∈ Q :=
   h (hs w A hA)
 
+/-- A conjunction of consequents holds if and only if both hold. -/
 theorem would_inter_iff : Would s w A (Q ∩ R) ↔ Would s w A Q ∧ Would s w A R :=
   Set.subset_inter_iff
 
+/-- The consequent can be weakened. -/
 theorem Would.mono (h : Would s w A Q) (hQR : Q ⊆ R) : Would s w A R :=
   h.trans hQR
 
@@ -89,9 +92,11 @@ end Laws
 def accessibleSelection (F : Frame World) : Selector World :=
   fun w A => {v | F.access w v ∧ v ∈ A}
 
+/-- Accessible antecedent worlds satisfy the antecedent. -/
 theorem success_accessibleSelection (F : Frame World) : Success (accessibleSelection F) :=
   fun _ _ _ hv => hv.2
 
+/-- On a reflexive frame, the selection of accessible worlds is centered. -/
 theorem centered_accessibleSelection {F : Frame World} (h : F.Reflexive) :
     Centered (accessibleSelection F) :=
   fun w _ hw => ⟨h w, hw⟩
@@ -108,6 +113,7 @@ theorem would_accessibleSelection_iff {F : Frame World} {w : World} {A Q : Set W
 def singleSelection (choose : World → Set World → Option World) : Selector World :=
   fun w A => {v | choose w A = some v}
 
+/-- When `v` is the chosen world, the counterfactual says that `v` satisfies the consequent. -/
 theorem would_singleSelection_iff {choose : World → Set World → Option World} {w v : World}
     {A Q : Set World} (h : choose w A = some v) :
     Would (singleSelection choose) w A Q ↔ v ∈ Q :=
@@ -130,6 +136,7 @@ selection is empty when no antecedent world has least rank. -/
 def leastSelection [Preorder Rank] (rank : World → World → Rank) : Selector World :=
   fun w A => {v | v ∈ A ∧ IsLeast (rank w '' A) (rank w v)}
 
+/-- The closest antecedent worlds satisfy the antecedent. -/
 theorem success_leastSelection [Preorder Rank] (rank : World → World → Rank) :
     Success (leastSelection rank) :=
   fun _ _ _ hv => hv.1

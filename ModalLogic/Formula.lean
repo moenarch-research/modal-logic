@@ -14,8 +14,8 @@ This file defines the formulas of propositional modal logic, their truth at a wo
 model, and validity on a frame. It proves that the schemes K, T, D, B, 4 and 5 are valid on the
 corresponding frames. The converse directions are in `ModalLogic.Correspondence`.
 
-Box and diamond are both primitive. They are interdefinable only classically, and nothing in this
-file uses an axiom.
+Box and diamond are both primitive. They are interdefinable only classically, and none of the
+definitions and theorems written here uses an axiom.
 
 ## Main definitions
 
@@ -26,7 +26,7 @@ file uses an axiom.
 
 @[expose] public section
 
-universe u v
+universe u u' v
 
 namespace ModalLogic
 
@@ -73,19 +73,43 @@ section Holds
 
 variable (F : Frame World) (V : Valuation World Atom) (w : World) (φ ψ : Formula Atom)
 
+/-- An atom is true where the valuation says so. -/
 theorem holds_atom (a : Atom) : Holds F V w (.atom a) ↔ V w a := Iff.rfl
 
+/-- Falsity is true nowhere. -/
 theorem holds_falsum : Holds F V w .falsum ↔ False := Iff.rfl
 
+/-- An implication is true at a world if truth passes from the antecedent to the consequent there.
+-/
 theorem holds_imp : Holds F V w (.imp φ ψ) ↔ (Holds F V w φ → Holds F V w ψ) := Iff.rfl
 
+/-- A negation is true where the formula is not. -/
 theorem holds_neg : Holds F V w φ.neg ↔ ¬ Holds F V w φ := Iff.rfl
 
+/-- A boxed formula is true where the formula is true at all accessible worlds. -/
 theorem holds_box : Holds F V w (.box φ) ↔ F.Box (fun v => Holds F V v φ) w := Iff.rfl
 
+/-- A formula with a diamond is true where the formula is true at some accessible world. -/
 theorem holds_diamond : Holds F V w (.diamond φ) ↔ F.Dia (fun v => Holds F V v φ) w := Iff.rfl
 
 end Holds
+
+/-- **Invariance.** Truth in the frame that a surjective map `f` induces is truth at the image under
+`f`. In particular the names of the worlds do not matter. -/
+theorem holds_comap {World' : Type u'} (F : Frame World) (V : Valuation World Atom)
+    {f : World' → World} (hf : Function.Surjective f) (w : World') (φ : Formula Atom) :
+    Holds (F.comap f) (fun w => V (f w)) w φ ↔ Holds F V (f w) φ := by
+  induction φ generalizing w with
+  | atom _ | falsum => exact Iff.rfl
+  | imp φ ψ ih₁ ih₂ => exact imp_congr (ih₁ w) (ih₂ w)
+  | box φ ih =>
+    refine ⟨fun h v hwv => ?_, fun h v hwv => (ih v).mpr (h (f v) hwv)⟩
+    obtain ⟨v, rfl⟩ := hf v
+    exact (ih v).mp (h v hwv)
+  | diamond φ ih =>
+    refine ⟨fun ⟨v, hwv, h⟩ => ⟨f v, hwv, (ih v).mp h⟩, fun ⟨v, hwv, h⟩ => ?_⟩
+    obtain ⟨v, rfl⟩ := hf v
+    exact ⟨v, hwv, (ih v).mpr h⟩
 
 /-- `Valid F φ`: the formula `φ` is true at every world of `F` under every valuation. -/
 def Valid (F : Frame World) (φ : Formula Atom) : Prop :=

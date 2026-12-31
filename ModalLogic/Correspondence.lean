@@ -16,7 +16,8 @@ Lemmon–Scott correspondence for the schemes `◇ʰ □ⁱ φ → □ʲ ◇ᵏ 
 instances.
 
 In each case the scheme for a single atom already suffices, so the statements use formulas over
-`Unit`. These are statements about frames, not completeness theorems for a proof calculus.
+`Unit`. These are statements about frames. Completeness of the proof systems is in
+`ModalLogic.Completeness`.
 
 ## Main statements
 
@@ -97,6 +98,7 @@ variable (F : Frame World)
 def ExactPath (n : ℕ) (w v : World) : Prop :=
   ∃ p : @Quiver.Path World F.toQuiver w v, @Quiver.Path.length World F.toQuiver w v p = n
 
+/-- A path of length zero stays where it is. -/
 @[simp]
 theorem exactPath_zero {w v : World} : F.ExactPath 0 w v ↔ w = v := by
   let := F.toQuiver
@@ -106,6 +108,7 @@ theorem exactPath_zero {w v : World} : F.ExactPath 0 w v ↔ w = v := by
   · rintro rfl
     exact ⟨.nil, rfl⟩
 
+/-- A path of length `n + 1` is a step followed by a path of length `n`. -/
 theorem exactPath_succ {n : ℕ} {w v : World} :
     F.ExactPath (n + 1) w v ↔ ∃ u, F.access w u ∧ F.ExactPath n u v := by
   let := F.toQuiver
@@ -117,6 +120,7 @@ theorem exactPath_succ {n : ℕ} {w v : World} :
     refine ⟨(@Quiver.Hom.toPath World F.toQuiver w u ⟨e⟩).comp q, ?_⟩
     rw [Quiver.Path.length_comp, Quiver.Path.length_toPath, hq, Nat.add_comm]
 
+/-- A path of length one is a step. -/
 @[simp]
 theorem exactPath_one {w v : World} : F.ExactPath 1 w v ↔ F.access w v := by
   simp [exactPath_succ]
@@ -132,6 +136,7 @@ section Iterated
 
 variable {F : Frame World} {V : Valuation World Atom} {φ : Formula Atom} {n : ℕ} {w : World}
 
+/-- `n` boxes speak about the worlds that lie exactly `n` steps away. -/
 theorem holds_iterBox_iff :
     Holds F V w (φ.iterBox n) ↔ ∀ v, F.ExactPath n w v → Holds F V v φ := by
   induction n generalizing w with
@@ -141,6 +146,7 @@ theorem holds_iterBox_iff :
     simp only [ih, Frame.exactPath_succ]
     exact ⟨fun h v ⟨u, hwu, huv⟩ => h u hwu v huv, fun h u hwu v huv => h v ⟨u, hwu, huv⟩⟩
 
+/-- `n` diamonds speak about the worlds that lie exactly `n` steps away. -/
 theorem holds_iterDiamond_iff :
     Holds F V w (φ.iterDiamond n) ↔ ∃ v, F.ExactPath n w v ∧ Holds F V v φ := by
   induction n generalizing w with

@@ -25,7 +25,8 @@ when the passage from the first to the second, a necessitation rule, is admissib
   if and only if the policy is closed under accessibility.
 * `unrestrictedRule_iff`, `agreementRule_iff`: for all contents, and already for the contents
   `Agreement P`, it is admissible if and only if admitted worlds access at most themselves.
-* `DiagonalValid.necessitated`: a sufficient condition for a single content.
+* `SuccessorClosed.necessitated_holds`: formulas of the ordinary modal language never mention the
+  designated world, so for them closure under accessibility is enough.
 -/
 
 @[expose] public section
@@ -52,11 +53,6 @@ def SuccessorClosed (K : Frame World) (D : World → Prop) : Prop :=
 def IdentitySuccessors (K : Frame World) (D : World → Prop) : Prop :=
   ∀ a, D a → ∀ v, K.access a v → v = a
 
-/-- Truth of `F` at `v` with `v` designated carries over to `v` with `a` designated, for every
-admitted `a` and accessible `v`. -/
-def ContentTransport (K : Frame World) (D : World → Prop) (F : World → World → Prop) : Prop :=
-  ∀ a, D a → ∀ v, K.access a v → F v v → F a v
-
 /-- The content "`P` holds here if and only if it actually holds". -/
 def Agreement (P : World → Prop) (a w : World) : Prop :=
   P w ↔ P a
@@ -75,20 +71,22 @@ def AgreementRule (K : Frame World) (D : World → Prop) : Prop :=
 
 variable {K : Frame World} {D : World → Prop}
 
-theorem DiagonalValid.necessitated {F : World → World → Prop} (hF : DiagonalValid D F)
-    (hD : SuccessorClosed K D) (ht : ContentTransport K D F) : NecessitatedValid K D F :=
-  fun a ha v hav => ht a ha v hav (hF v (hD a ha v hav))
-
+/-- `Agreement P` holds whenever the world of evaluation is the designated one. -/
 theorem diagonalValid_agreement (P : World → Prop) : DiagonalValid D (Agreement P) :=
   fun _ _ => Iff.rfl
 
+/-- For contents that ignore the designated world, necessitation is admissible if and only if the
+policy is closed under accessibility. -/
 theorem independentRule_iff : IndependentRule K D ↔ SuccessorClosed K D :=
   ⟨fun h => h D fun _ ha => ha, fun h _ hP a ha v hav => hP v (h a ha v hav)⟩
 
+/-- For all contents, necessitation is admissible if and only if admitted worlds access at most
+themselves. -/
 theorem unrestrictedRule_iff : UnrestrictedRule K D ↔ IdentitySuccessors K D :=
   ⟨fun h => h (fun a w => w = a) fun _ _ => rfl,
     fun h _ hF a ha v hav => (h a ha v hav).symm ▸ hF a ha⟩
 
+/-- The same holds already for the contents `Agreement P`. -/
 theorem agreementRule_iff : AgreementRule K D ↔ IdentitySuccessors K D :=
   ⟨fun h a ha v hav => (h (fun w => w = a) (diagonalValid_agreement _) a ha v hav).mpr rfl,
     fun h P hP => unrestrictedRule_iff.mpr h (Agreement P) hP⟩

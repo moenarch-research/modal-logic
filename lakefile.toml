@@ -1,7 +1,7 @@
 name = "ModalLogic"
-version = "0.1.0"
-description = "Kripke semantics for propositional modal logic"
-keywords = ["logic", "modal logic", "Kripke semantics"]
+version = "0.2.0"
+description = "Kripke semantics and proof systems for propositional modal logic, with completeness"
+keywords = ["logic", "modal logic", "Kripke semantics", "completeness"]
 homepage = "https://moenarch-research.github.io/modal-logic/"
 license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
