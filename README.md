@@ -44,13 +44,18 @@ The library is semantic. It has no proof calculus, and so no completeness theore
 
 ## Checks
 
-CI builds the library with warnings as errors, runs the Batteries linters, and replays the proofs with `leanchecker`. A test makes sure that every declaration uses at most Lean’s standard axioms `propext`, `Classical.choice` and `Quot.sound`, so there is no `sorry`. To run the checks yourself:
+CI builds the library with warnings as errors, runs the Batteries linters, and replays the proofs with `leanchecker`. A test makes sure that every declaration uses at most Lean’s standard axioms `propext`, `Classical.choice` and `Quot.sound`, so there is no `sorry`.
+
+A second workflow runs `lake check --paranoid`. It replays the library, with everything it uses from Lean and Mathlib, through Lean’s kernel and the independent checkers lean4lean, nanoda, con-leche and con-ron.
+
+To run the checks yourself:
 
 ```sh
 lake exe cache get
 lake build --wfail
 lake test
 lake lint
+lake check --paranoid # slow, needs bubblewrap
 ```
 
 ## Origin
