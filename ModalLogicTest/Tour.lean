@@ -119,6 +119,62 @@ example {World : Type} {F : Frame World} (h : System.S5.Satisfies F) :
   h.s4_of_s5
 
 /-!
+# From arrows to proofs
+
+So far a law was something that is true in frames. There is another way to say what a logic is: by
+**axioms and rules**, without any worlds. The system K has as axioms the tautologies of ordinary
+logic, the law `□ (p → q) → (□ p → □ q)`, and `◇ p ↔ ¬ □ ¬ p`. There are two rules. From `φ → ψ` and
+`φ` one may infer `ψ`. And if `φ` is a theorem, so is `□ φ`. The other systems add some of the laws
+from the table. S4 adds T and 4, S5 adds T and 5.
+
+`System.S5.Proves φ` says that there is such a proof of `φ`. For example, S5 proves law B, although
+B is not among its axioms:
+-/
+
+example : System.S5.Proves (.imp p (.box (.diamond p))) :=
+  KProves.axiomB_of_axiomT_axiom5
+    (System.proves_of_mem_basis (s := .T) (by decide))
+    (System.proves_of_mem_basis (s := .five) (by decide)) p
+
+/-!
+Do proofs and frames agree? They do. A formula has a proof in a system exactly if it is valid on
+all frames of that system. That proofs lead only to valid formulas is called **soundness**. That no
+valid formula lacks a proof is **completeness**. Both hold for all fifteen systems, and also for
+proofs from premises, finitely or infinitely many (`System.derives_iff_entails`).
+-/
+
+example (S : System) (φ : Formula Unit) :
+    S.Proves φ ↔
+      ∀ (World : Type) (F : Frame World), S.Satisfies F → Valid F φ :=
+  System.proves_iff_valid.{0}
+
+/-!
+Soundness shows that something has *no* proof. The three moments form an S4 frame on which law 5
+fails. So nobody will ever derive law 5 in S4:
+-/
+
+example : ¬ System.S4.Proves (.imp (.diamond p) (.box (.diamond p))) := fun h =>
+  absurd (line.euclidean_iff_valid_axiom5.mpr
+    (h.sound (F := line) ⟨fun _ => le_rfl, fun _ _ _ => le_trans⟩)
+    0 1 0 (Fin.zero_le 1) le_rfl) (by decide : ¬ (1 : Fin 3) ≤ 0)
+
+/-!
+In the same way small frames show that the fifteen systems are pairwise different
+(`System.eq_of_proves_iff`). It is even enough to look at finite frames, up to a size that depends
+on the formula (`System.proves_iff_valid_fin`). So a computer can decide what has a proof. The
+procedure in this library is simple and slow: it finds small counterexamples, and cannot confirm a
+theorem in reasonable time.
+
+There is a trap in proofs from premises. The rule that leads from `φ` to `□ φ` is for theorems only.
+From the premise that it rains, it does not follow that it rains necessarily:
+-/
+
+example : ¬ System.S4.Derives {p} (.box p) := fun h =>
+  absurd (System.derives_iff_entails.{0}.mp h Bool ⟨fun _ _ => True⟩
+    ⟨fun _ => trivial, fun _ _ _ _ _ => trivial⟩ (fun w _ => w = true) true
+    (by rintro _ rfl; rfl) false trivial) Bool.false_ne_true
+
+/-!
 # If things had been different
 
 "If I had struck the match, it would have lit." Such a **counterfactual** is not about all worlds
@@ -126,8 +182,8 @@ where I strike the match. In some of them the match is wet. It is about the *clo
 that differ from ours as little as possible.
 
 This has a surprising effect. If I had struck the match, it would have lit. But if I had struck it
-*and it had been wet*, it would not have lit. For an ordinary "if … then" the first sentence would
-rule out the second. For counterfactuals both can be true.
+*and it had been wet*, it would not have lit. With an ordinary "if … then", both
+sentences could be true only if no struck match were wet. For counterfactuals both can be true.
 
 ```figure
 w0 (0,0) "0" "our world"
@@ -135,8 +191,8 @@ w1 (1,0) "1" "struck, dry, lit" .accent
 w2 (2,0) "2" "struck, wet, not lit"
 w0 -- w1 "closest"
 w1 -- w2 "further away" .dashed
-caption: World 1 is the closest world in which the match is struck. To find a wet match one has to go
-further, to world 2.
+caption: World 1 is the closest world in which the match is struck. To find a wet match one has to
+go further, to world 2.
 ```
 -/
 
